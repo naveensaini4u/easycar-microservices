@@ -39,6 +39,16 @@ public class JwtUtil {
                 .getSubject();
     }
 
+    public Long extractUserId(String token) {
+        Claims claims = Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+
+        return claims.get("userId",Long.class);
+    }
+
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes());
     }
@@ -50,7 +60,7 @@ public class JwtUtil {
                     .build()
                     .parseClaimsJws(token);
 
-            return true; // valid signature & not expired
+            return true;
 
         } catch (ExpiredJwtException ex) {
             System.out.println("JWT expired");
@@ -62,6 +72,8 @@ public class JwtUtil {
             System.out.println("Invalid signature");
         } catch (IllegalArgumentException ex) {
             System.out.println("JWT empty");
+        } catch (Exception e){
+            System.out.println("JWT ERROR");
         }
 
         return false;

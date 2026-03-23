@@ -4,6 +4,7 @@ import com.naveen.easycar_reservation.enums.ReservationStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 public class Reservation {
@@ -14,12 +15,29 @@ public class Reservation {
 
     private Long carId;
 
-    private String customerEmail;
+    private Long userId;
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
 
     private LocalDate startDate;
     private LocalDate endDate;
 
     private Double totalAmount;
+    private LocalDateTime createdAt;
 
     public Reservation() {
     }
@@ -41,14 +59,6 @@ public class Reservation {
 
     public void setCarId(Long carId) {
         this.carId = carId;
-    }
-
-    public String getCustomerEmail() {
-        return customerEmail;
-    }
-
-    public void setCustomerEmail(String customerEmail) {
-        this.customerEmail = customerEmail;
     }
 
     public LocalDate getStartDate() {

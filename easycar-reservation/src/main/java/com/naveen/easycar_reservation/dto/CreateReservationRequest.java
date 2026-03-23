@@ -15,6 +15,7 @@ public class CreateReservationRequest {
     private LocalDate startDate;
 
     @NotNull
+    @FutureOrPresent
     private LocalDate endDate;
 
     public Long getCarId() {

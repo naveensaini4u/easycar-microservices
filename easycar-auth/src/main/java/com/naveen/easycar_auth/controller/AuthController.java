@@ -2,6 +2,7 @@ package com.naveen.easycar_auth.controller;
 
 import com.naveen.easycar_auth.dto.AuthRequest;
 import com.naveen.easycar_auth.dto.RegisterRequest;
+import com.naveen.easycar_auth.entity.CustomUserPrincipal;
 import com.naveen.easycar_auth.service.CustomUserDetailsService;
 import com.naveen.easycar_auth.service.RegisterService;
 import com.naveen.easycar_auth.utils.JwtUtil;
@@ -20,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -57,7 +58,7 @@ public class AuthController {
 
         String token =
                 jwtUtil.generateToken(
-                        (UserDetails) auth.getPrincipal()
+                        (CustomUserPrincipal) auth.getPrincipal()
                 );
 
         return ResponseEntity.ok(

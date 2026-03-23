@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
 @Component
@@ -29,9 +31,9 @@ public class JwtGatewayFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         String path = request.getRequestURI();
-
+System.out.println("path ->  "+path);
         // Allow auth endpoints without token
-        if (path.startsWith("/api/auth")) {
+        if (path.contains("/auth")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -54,28 +56,62 @@ public class JwtGatewayFilter extends OncePerRequestFilter {
         }
 
         String email = jwtUtil.extractUsername(token);
+        String userId = jwtUtil.extractUserId(token).toString();
         List<String> roles = jwtUtil.extractRoles(token);
-
         HttpServletRequestWrapper wrapper =
                 new HttpServletRequestWrapper(request) {
 
                     @Override
                     public String getHeader(String name) {
 
-                        if ("X-User-Email".equals(name)) {
+                        if ("X-User-Email".equalsIgnoreCase(name)) {
                             return email;
                         }
 
-                        if ("X-User-Roles".equals(name)) {
+                        if ("X-User-Id".equalsIgnoreCase(name)) {
+                            return userId;
+                        }
+
+                        if ("X-User-Roles".equalsIgnoreCase(name) && roles != null) {
                             return String.join(",", roles);
                         }
 
                         return super.getHeader(name);
                     }
+
+                    @Override
+                    public Enumeration<String> getHeaders(String name) {
+
+                        if ("X-User-Email".equalsIgnoreCase(name)) {
+                            return Collections.enumeration(List.of(email));
+                        }
+
+                        if ("X-User-Id".equalsIgnoreCase(name)) {
+                            return Collections.enumeration(List.of(userId));
+                        }
+
+                        if ("X-User-Roles".equalsIgnoreCase(name) && roles != null) {
+                            return Collections.enumeration(roles);
+                        }
+
+                        return super.getHeaders(name);
+                    }
+
+                    @Override
+                    public Enumeration<String> getHeaderNames() {
+
+                        List<String> names = Collections.list(super.getHeaderNames());
+
+                        names.add("X-User-Email");
+                        names.add("X-User-Id");
+                        names.add("X-User-Roles");
+
+                        return Collections.enumeration(names);
+                    }
                 };
 
 
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(wrapper, response);
     }
 }
 

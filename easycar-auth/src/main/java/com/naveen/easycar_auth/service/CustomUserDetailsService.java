@@ -1,5 +1,6 @@
 package com.naveen.easycar_auth.service;
 
+import com.naveen.easycar_auth.entity.CustomUserPrincipal;
 import com.naveen.easycar_auth.entity.User;
 import com.naveen.easycar_auth.repository.UserRepository;
 import org.springframework.security.core.GrantedAuthority;
@@ -29,20 +30,9 @@ public class CustomUserDetailsService implements UserDetailsService {
                         new UsernameNotFoundException("User not found")
                 );
 
-        Collection<? extends GrantedAuthority> authorities =
-                user.getRoles().stream()
-                        .map(role ->
-                                new SimpleGrantedAuthority(
-                                        role.getName().name()
-                                )
-                        )
-                        .toList();
 
-        return new org.springframework.security.core.userdetails.User(
-                user.getEmail(),
-                user.getPassword(),
-                authorities
-        );
+
+        return new CustomUserPrincipal(user);
     }
 }
 

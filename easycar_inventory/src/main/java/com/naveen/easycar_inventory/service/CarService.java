@@ -5,6 +5,7 @@ import com.naveen.easycar_inventory.repository.CarRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CarService {
@@ -19,9 +20,18 @@ public class CarService {
         return repository.save(car);
     }
 
+    public List<Car> getAllCars() {
+        return repository
+                .findAll();
+    }
+
     public List<Car> getAllAvailableCars() {
         return repository
                 .findByAvailableTrueAndUnderMaintenanceFalse();
+    }
+
+    public Optional<Car> getCar(Long id) {
+        return repository.findById(id);
     }
 
     public Car updateAvailability(Long id, boolean status) {
